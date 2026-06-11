@@ -4,3 +4,4 @@ __pycache__/
 .env
 *.md
 !.claude/commands/*.md
+trading_data/
