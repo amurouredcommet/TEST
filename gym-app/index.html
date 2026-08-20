@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>ジムトレ効率化</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<header class="app-header">
+  <div class="brand">🏋️ ジムトレ効率化</div>
+  <nav class="tabbar" id="tabbar">
+    <button class="tab-btn active" data-screen="home">ホーム</button>
+    <button class="tab-btn" data-screen="workout">記録</button>
+    <button class="tab-btn" data-screen="history">履歴</button>
+    <button class="tab-btn" data-screen="stats">統計</button>
+    <button class="tab-btn" data-screen="library">種目</button>
+  </nav>
+</header>
+
+<main id="app">
+
+  <!-- ===== HOME ===== -->
+  <section id="screen-home" class="screen active">
+    <div class="card streak-card">
+      <div class="streak-item">
+        <div class="streak-num" id="streakDays">0</div>
+        <div class="streak-label">連続日数</div>
+      </div>
+      <div class="streak-item">
+        <div class="streak-num" id="weekCount">0</div>
+        <div class="streak-label">今週の回数</div>
+      </div>
+      <div class="streak-item">
+        <div class="streak-num" id="weekVolume">0</div>
+        <div class="streak-label">今週の総量(kg)</div>
+      </div>
+    </div>
+
+    <h2 class="section-title">テンプレートで開始</h2>
+    <div class="template-grid" id="templateGrid"></div>
+
+    <h2 class="section-title">直近のワークアウト</h2>
+    <div id="recentList" class="list"></div>
+  </section>
+
+  <!-- ===== WORKOUT ===== -->
+  <section id="screen-workout" class="screen">
+    <div id="workoutEmpty" class="empty-state">
+      <p>ワークアウトが開始されていません。</p>
+      <p class="hint">「ホーム」からテンプレートを選ぶか、下のボタンで種目を追加して開始してください。</p>
+      <button class="btn primary" id="startBlankBtn">空のワークアウトを開始</button>
+    </div>
+
+    <div id="workoutActive" class="hidden">
+      <div class="workout-topbar">
+        <input type="text" id="workoutTitle" class="workout-title-input" placeholder="ワークアウト名">
+        <span id="workoutTimer" class="workout-timer">00:00</span>
+      </div>
+
+      <div id="exerciseList" class="exercise-list"></div>
+
+      <button class="btn outline full" id="addExerciseBtn">＋ 種目を追加</button>
+
+      <div class="finish-bar">
+        <button class="btn danger" id="cancelWorkoutBtn">破棄</button>
+        <button class="btn primary full" id="finishWorkoutBtn">ワークアウトを終了して保存</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== HISTORY ===== -->
+  <section id="screen-history" class="screen">
+    <h2 class="section-title">トレーニング履歴</h2>
+    <div id="historyList" class="list"></div>
+  </section>
+
+  <!-- ===== STATS ===== -->
+  <section id="screen-stats" class="screen">
+    <h2 class="section-title">種目別の推移</h2>
+    <select id="statsExerciseSelect" class="select"></select>
+    <div class="metric-toggle">
+      <button class="chip active" data-metric="volume">総ボリューム</button>
+      <button class="chip" data-metric="e1rm">推定1RM</button>
+      <button class="chip" data-metric="weight">最大重量</button>
+    </div>
+    <div class="chart-wrap">
+      <canvas id="statsChart" width="600" height="280"></canvas>
+    </div>
+    <div id="statsSummary" class="stats-summary"></div>
+  </section>
+
+  <!-- ===== LIBRARY ===== -->
+  <section id="screen-library" class="screen">
+    <h2 class="section-title">種目ライブラリ</h2>
+    <input type="text" id="librarySearch" class="text-input" placeholder="種目を検索...">
+    <div class="part-filter" id="partFilter"></div>
+    <div id="libraryList" class="list"></div>
+    <button class="btn outline full" id="addCustomExerciseBtn">＋ カスタム種目を追加</button>
+  </section>
+
+</main>
+
+<!-- ===== EXERCISE PICKER MODAL ===== -->
+<div id="pickerModal" class="modal hidden">
+  <div class="modal-sheet">
+    <div class="modal-header">
+      <span>種目を選択</span>
+      <button class="icon-btn" id="pickerClose">✕</button>
+    </div>
+    <input type="text" id="pickerSearch" class="text-input" placeholder="種目を検索...">
+    <div class="part-filter" id="pickerPartFilter"></div>
+    <div id="pickerList" class="list scrollable"></div>
+  </div>
+</div>
+
+<!-- ===== REST TIMER MODAL ===== -->
+<div id="restModal" class="modal hidden">
+  <div class="modal-sheet rest-sheet">
+    <div class="rest-ring-wrap">
+      <svg class="rest-ring" viewBox="0 0 120 120">
+        <circle cx="60" cy="60" r="54" class="ring-bg"></circle>
+        <circle cx="60" cy="60" r="54" class="ring-fg" id="restRingFg"></circle>
+      </svg>
+      <div class="rest-time" id="restTimeLabel">01:30</div>
+    </div>
+    <div class="rest-controls">
+      <button class="btn outline" id="restMinus15">-15秒</button>
+      <button class="btn outline" id="restPlus15">+15秒</button>
+    </div>
+    <button class="btn primary full" id="restSkip">スキップして次のセットへ</button>
+  </div>
+</div>
+
+<!-- ===== CUSTOM EXERCISE MODAL ===== -->
+<div id="customExModal" class="modal hidden">
+  <div class="modal-sheet">
+    <div class="modal-header">
+      <span>カスタム種目を追加</span>
+      <button class="icon-btn" id="customExClose">✕</button>
+    </div>
+    <label class="field-label">種目名</label>
+    <input type="text" id="customExName" class="text-input" placeholder="例: Tバーロウ">
+    <label class="field-label">部位</label>
+    <div class="part-filter" id="customExPartFilter"></div>
+    <label class="field-label">デフォルト休憩時間（秒）</label>
+    <input type="number" id="customExRest" class="text-input" value="90" min="0" step="15">
+    <button class="btn primary full" id="customExSave">追加する</button>
+  </div>
+</div>
+
+<!-- ===== TOAST ===== -->
+<div id="toast" class="toast hidden"></div>
+
+<script src="js/exercises.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
